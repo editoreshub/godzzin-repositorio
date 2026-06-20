@@ -5,6 +5,7 @@ import Marquee from "@/components/marquee";
 import TechStack from "@/components/techstack";
 import Projects from "@/components/projects";
 import Services from "@/components/services";
+import Reviews from "@/components/reviews";
 import Contact from "@/components/contact";
 import { SiGithub, SiDiscord, SiInstagram } from "react-icons/si";
 import { motion } from "framer-motion";
@@ -19,6 +20,7 @@ export default function Home() {
       <TechStack />
       <Projects />
       <Services />
+      <Reviews />
       <Contact />
 
       <footer className="border-t border-white/10">
@@ -48,34 +50,13 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-8">
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/20 hover:text-white transition-colors"
-              aria-label="GitHub"
-              data-testid="link-github"
-            >
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-white/20 hover:text-white transition-colors" aria-label="GitHub" data-testid="link-github">
               <SiGithub className="w-4 h-4" />
             </a>
-            <a
-              href="https://discord.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/20 hover:text-white transition-colors"
-              aria-label="Discord"
-              data-testid="link-discord"
-            >
+            <a href="https://discord.com" target="_blank" rel="noopener noreferrer" className="text-white/20 hover:text-white transition-colors" aria-label="Discord" data-testid="link-discord">
               <SiDiscord className="w-4 h-4" />
             </a>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/20 hover:text-white transition-colors"
-              aria-label="Instagram"
-              data-testid="link-instagram"
-            >
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-white/20 hover:text-white transition-colors" aria-label="Instagram" data-testid="link-instagram">
               <SiInstagram className="w-4 h-4" />
             </a>
           </div>
