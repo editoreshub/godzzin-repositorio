@@ -14,7 +14,7 @@ export default function Home() {
       <Contact />
       <footer className="py-12 border-t border-white/10 text-center">
         <p className="text-white/40 font-mono text-xs uppercase tracking-widest">
-          © {new Date().getFullYear()} DEV. Todos os direitos reservados.
+          © {new Date().getFullYear()} godzzin. Todos os direitos reservados.
         </p>
       </footer>
     </div>

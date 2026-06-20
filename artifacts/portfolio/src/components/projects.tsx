@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion } from "framer-motion";
-import { ArrowRight, Plus } from "lucide-react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -27,6 +27,8 @@ export default function Projects() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
 
   const createProject = useCreateProject({
     mutation: {
@@ -34,12 +36,12 @@ export default function Projects() {
         queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
         setIsAddModalOpen(false);
         form.reset();
-        toast({ title: "Sucesso", description: "Projeto adicionado com sucesso." });
+        toast({ title: "Projeto adicionado!" });
       },
       onError: () => {
-        toast({ variant: "destructive", title: "Erro", description: "Não foi possível adicionar o projeto." });
-      }
-    }
+        toast({ variant: "destructive", title: "Erro ao adicionar projeto." });
+      },
+    },
   });
 
   const form = useForm<z.infer<typeof projectSchema>>({
@@ -47,150 +49,161 @@ export default function Projects() {
     defaultValues: { title: "", description: "", link: "", tags: "" },
   });
 
-  const onSubmit = (data: z.infer<typeof projectSchema>) => {
-    createProject.mutate({ data });
-  };
+  const onSubmit = (data: z.infer<typeof projectSchema>) => createProject.mutate({ data });
 
   return (
-    <section id="projetos" className="py-32 border-b border-white/10">
+    <section ref={ref} id="projetos" className="py-32 border-b border-white/10 relative">
       <div className="container mx-auto px-6 lg:px-12">
-        <div className="flex justify-between items-end mb-20">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7 }}
+          className="flex justify-between items-end mb-20"
+        >
           <div>
-            <h2 className="text-xs font-mono tracking-widest uppercase text-white/50 mb-4">03 // Projetos</h2>
-            <h3 className="text-4xl font-display uppercase tracking-tight">Trabalhos Recentes</h3>
+            <h2 className="text-xs font-mono tracking-widest uppercase text-white/40 mb-4">03 // Projetos</h2>
+            <h3 className="text-4xl md:text-5xl font-display uppercase tracking-tight">Trabalhos Recentes</h3>
           </div>
 
           <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
             <DialogTrigger asChild>
-              <Button variant="ghost" className="text-white/40 hover:text-white uppercase text-xs tracking-widest font-mono hidden md:flex items-center gap-2" data-testid="button-add-project">
+              <Button
+                variant="ghost"
+                className="hidden md:flex items-center gap-2 text-white/30 hover:text-white/70 uppercase text-xs tracking-widest font-mono transition-colors"
+                data-testid="button-add-project"
+              >
                 <Plus className="w-3 h-3" />
-                Adicionar Projeto
+                Adicionar
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-card border-border sm:max-w-[500px] rounded-none">
-              <DialogHeader>
-                <DialogTitle className="font-display uppercase tracking-wider text-xl">Novo Projeto</DialogTitle>
+            <DialogContent className="bg-black border border-white/20 sm:max-w-[520px] rounded-none p-0">
+              <DialogHeader className="p-8 border-b border-white/10">
+                <DialogTitle className="font-display uppercase tracking-widest text-2xl">Novo Projeto</DialogTitle>
               </DialogHeader>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-6">
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
+              <div className="p-8">
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField control={form.control} name="title" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/60">Título</FormLabel>
+                        <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/50">Título</FormLabel>
                         <FormControl>
-                          <Input className="bg-transparent border-white/10 focus-visible:ring-white rounded-none" {...field} data-testid="input-project-title" />
+                          <Input className="bg-transparent border-white/15 focus-visible:ring-white/30 rounded-none py-5" {...field} data-testid="input-project-title" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
+                    )} />
+                    <FormField control={form.control} name="description" render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/60">Descrição</FormLabel>
+                        <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/50">Descrição</FormLabel>
                         <FormControl>
-                          <Textarea className="bg-transparent border-white/10 focus-visible:ring-white rounded-none resize-none min-h-[100px]" {...field} data-testid="input-project-description" />
+                          <Textarea className="bg-transparent border-white/15 focus-visible:ring-white/30 rounded-none resize-none min-h-[100px]" {...field} data-testid="input-project-description" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="link"
-                      render={({ field }) => (
+                    )} />
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField control={form.control} name="link" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/60">Link (Opcional)</FormLabel>
+                          <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/50">Link (Opcional)</FormLabel>
                           <FormControl>
-                            <Input className="bg-transparent border-white/10 focus-visible:ring-white rounded-none" {...field} data-testid="input-project-link" />
+                            <Input className="bg-transparent border-white/15 focus-visible:ring-white/30 rounded-none" {...field} data-testid="input-project-link" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="tags"
-                      render={({ field }) => (
+                      )} />
+                      <FormField control={form.control} name="tags" render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/60">Tags (CSV)</FormLabel>
+                          <FormLabel className="text-xs font-mono uppercase tracking-widest text-white/50">Tags (CSV)</FormLabel>
                           <FormControl>
-                            <Input placeholder="React, Node, etc" className="bg-transparent border-white/10 focus-visible:ring-white rounded-none" {...field} data-testid="input-project-tags" />
+                            <Input placeholder="React, Node..." className="bg-transparent border-white/15 focus-visible:ring-white/30 rounded-none" {...field} data-testid="input-project-tags" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
-                      )}
-                    />
-                  </div>
-                  <Button type="submit" disabled={createProject.isPending} className="w-full bg-white text-black hover:bg-white/90 rounded-none uppercase font-mono tracking-widest py-6" data-testid="button-submit-project">
-                    {createProject.isPending ? "Salvando..." : "Salvar Projeto"}
-                  </Button>
-                </form>
-              </Form>
+                      )} />
+                    </div>
+                    <Button type="submit" disabled={createProject.isPending} className="w-full bg-white text-black hover:bg-white/90 rounded-none uppercase font-mono tracking-widest py-6" data-testid="button-submit-project">
+                      {createProject.isPending ? "Salvando..." : "Salvar Projeto"}
+                    </Button>
+                  </form>
+                </Form>
+              </div>
             </DialogContent>
           </Dialog>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {isLoading ? (
-            Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="border border-white/10 p-8 space-y-4">
-                <Skeleton className="h-8 w-2/3 bg-white/5" />
-                <Skeleton className="h-20 w-full bg-white/5" />
-                <Skeleton className="h-4 w-1/3 bg-white/5" />
-              </div>
-            ))
-          ) : projects?.length === 0 ? (
-            <div className="col-span-full py-20 border border-white/10 flex flex-col items-center justify-center text-center">
-              <p className="text-white/40 font-mono text-sm uppercase tracking-widest">Nenhum projeto encontrado</p>
-            </div>
-          ) : (
-            projects?.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group relative border border-white/10 p-8 md:p-12 hover:border-white/30 transition-colors bg-black"
-                data-testid={`card-project-${project.id}`}
-              >
-                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-[0.02] transition-opacity pointer-events-none" />
-                
-                <h4 className="text-2xl font-display uppercase tracking-wide mb-6">{project.title}</h4>
-                <p className="text-white/60 leading-relaxed mb-8 line-clamp-3">{project.description}</p>
-                
-                <div className="flex flex-wrap items-center justify-between gap-4 mt-auto">
+        {/* Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <AnimatePresence>
+            {isLoading
+              ? Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="border border-white/10 p-10 space-y-4">
+                    <Skeleton className="h-7 w-2/3 bg-white/5" />
+                    <Skeleton className="h-20 w-full bg-white/5" />
+                    <Skeleton className="h-4 w-1/3 bg-white/5" />
+                  </div>
+                ))
+              : projects?.length === 0
+              ? (
+                <div className="col-span-full py-24 border border-white/10 flex items-center justify-center">
+                  <p className="text-white/30 font-mono text-sm uppercase tracking-widest">Nenhum projeto encontrado</p>
+                </div>
+              )
+              : projects?.map((project, index) => (
+                <motion.div
+                  key={project.id}
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={inView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.6, delay: 0.1 + index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -4 }}
+                  className="group relative border border-white/10 hover:border-white/25 p-10 md:p-12 bg-black transition-colors flex flex-col gap-6 overflow-hidden"
+                  data-testid={`card-project-${project.id}`}
+                >
+                  {/* Hover glow */}
+                  <motion.div
+                    className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{ background: "radial-gradient(ellipse at top left, rgba(255,255,255,0.04) 0%, transparent 60%)" }}
+                  />
+
+                  {/* Index number */}
+                  <span className="absolute bottom-6 right-8 text-[5rem] font-display font-bold text-white/[0.035] leading-none select-none">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  {/* Tags */}
                   {project.tags && (
                     <div className="flex gap-2 flex-wrap">
-                      {project.tags.split(',').map(tag => (
-                        <span key={tag} className="text-[10px] font-mono uppercase tracking-wider px-2 py-1 border border-white/20 text-white/60">
+                      {project.tags.split(",").map((tag) => (
+                        <span key={tag} className="text-[9px] font-mono uppercase tracking-widest px-2 py-1 border border-white/15 text-white/40">
                           {tag.trim()}
                         </span>
                       ))}
                     </div>
                   )}
-                  
+
+                  <h4 className="text-2xl font-display uppercase tracking-wide group-hover:text-white transition-colors">
+                    {project.title}
+                  </h4>
+
+                  <p className="text-white/50 leading-relaxed line-clamp-3 group-hover:text-white/65 transition-colors flex-1">
+                    {project.description}
+                  </p>
+
                   {project.link && (
-                    <a 
-                      href={project.link} 
-                      target="_blank" 
+                    <motion.a
+                      href={project.link}
+                      target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-white hover:text-white/70 transition-colors ml-auto"
+                      whileHover={{ x: 3 }}
+                      className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-white/40 hover:text-white transition-colors w-fit mt-2"
                       data-testid={`link-project-${project.id}`}
                     >
-                      Ver Projeto <ArrowRight className="w-4 h-4" />
-                    </a>
+                      Ver Projeto <ArrowUpRight className="w-3 h-3" />
+                    </motion.a>
                   )}
-                </div>
-              </motion.div>
-            ))
-          )}
+                </motion.div>
+              ))}
+          </AnimatePresence>
         </div>
       </div>
     </section>
