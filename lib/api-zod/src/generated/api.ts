@@ -117,3 +117,48 @@ export const SubmitContactResponse = zod.object({
 })
 
 
+/**
+ * @summary Admin login
+ */
+export const LoginBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Admin logout
+ */
+export const LogoutResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Get current session
+ */
+export const GetMeResponse = zod.object({
+  "authenticated": zod.boolean(),
+  "email": zod.string().optional()
+})
+
+
+/**
+ * @summary List all contact submissions (admin only)
+ */
+export const ListSubmissionsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "message": zod.string(),
+  "budget": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListSubmissionsResponse = zod.array(ListSubmissionsResponseItem)
+
+

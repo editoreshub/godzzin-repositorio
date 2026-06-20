@@ -6,9 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authResult';
 export * from './contactInput';
 export * from './contactResult';
 export * from './healthStatus';
+export * from './loginInput';
+export * from './meResult';
 export * from './project';
 export * from './projectInput';
 export * from './projectUpdate';
+export * from './submission';

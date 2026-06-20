@@ -51,3 +51,27 @@ export interface ContactResult {
   message?: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface AuthResult {
+  success: boolean;
+  message?: string;
+}
+
+export interface MeResult {
+  authenticated: boolean;
+  email?: string;
+}
+
+export interface Submission {
+  id: number;
+  name: string;
+  message: string;
+  /** @nullable */
+  budget?: string | null;
+  createdAt: string;
+}
+
