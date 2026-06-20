@@ -1,24 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Portfólio Dev</title>
-    <meta name="description" content="Portfólio Dev — built on Replit. Update this description to reflect the app." />
+    <title>godzzin — Desenvolvedor Web, Bots & Design</title>
+    <meta name="description" content="godzzin — Desenvolvedor especializado em web apps de alta performance, criação de bots e design UI. Pronto para transformar sua ideia em realidade." />
     <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="Portfólio Dev" />
-    <meta property="og:description" content="Portfólio Dev — built on Replit. Update this description to reflect the app." />
+    <meta name="author" content="godzzin" />
+    <meta name="keywords" content="desenvolvedor web, criação de bots, discord bot, design ui, freelancer, react, nodejs" />
+    <meta property="og:title" content="godzzin — Desenvolvedor Web, Bots & Design" />
+    <meta property="og:description" content="Construindo experiências digitais precisas e escaláveis. Web apps, bots e interfaces que impressionam." />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Portfólio Dev" />
-    <meta name="twitter:description" content="Portfólio Dev — built on Replit. Update this description to reflect the app." />
+    <meta name="twitter:title" content="godzzin — Desenvolvedor Web, Bots & Design" />
+    <meta name="twitter:description" content="Construindo experiências digitais precisas e escaláveis." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      /* Prevent flash of unstyled content */
+      html { background: #000; }
+      #preloader {
+        position: fixed; inset: 0; z-index: 9999;
+        background: #000;
+        display: flex; align-items: center; justify-content: center;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+      }
+      #preloader.hidden { opacity: 0; visibility: hidden; }
+      #preloader-logo {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 2.5rem; font-weight: 700;
+        color: #fff; letter-spacing: -0.05em;
+        animation: pulse 1s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+      html { scroll-behavior: smooth; }
+    </style>
   </head>
   <body>
+    <div id="preloader">
+      <span id="preloader-logo">g<span style="color:rgba(255,255,255,0.2)">.</span></span>
+    </div>
     <div id="root"></div>
+    <script>
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const el = document.getElementById('preloader');
+          if (el) {
+            el.classList.add('hidden');
+            setTimeout(() => el.remove(), 700);
+          }
+        }, 900);
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

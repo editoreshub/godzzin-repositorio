@@ -7,6 +7,7 @@ const NAME = "godzzin";
 export default function Hero() {
   const [titleIndex, setTitleIndex] = useState(0);
   const [cursorVisible, setCursorVisible] = useState(true);
+  const [glitch, setGlitch] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
@@ -22,14 +23,24 @@ export default function Hero() {
     return () => clearInterval(blink);
   }, []);
 
+  // Random glitch trigger
+  useEffect(() => {
+    const trigger = () => {
+      setGlitch(true);
+      setTimeout(() => setGlitch(false), 300);
+    };
+    const id = setInterval(() => {
+      if (Math.random() < 0.4) trigger();
+    }, 4000);
+    return () => clearInterval(id);
+  }, []);
+
   const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
   const letterVariants = {
     hidden: { opacity: 0, y: 60, rotateX: -90 },
     visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      rotateX: 0,
+      opacity: 1, y: 0, rotateX: 0,
       transition: { delay: 0.05 * i, duration: 0.7, ease },
     }),
   };
@@ -40,10 +51,8 @@ export default function Hero() {
       id="inicio"
       className="relative min-h-screen flex flex-col justify-center overflow-hidden border-b border-white/10"
     >
-      {/* Grid background */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_50%,#000_60%,transparent_100%)] pointer-events-none" />
 
-      {/* Glow orb */}
       <motion.div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none"
         style={{ background: "radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%)" }}
@@ -51,11 +60,7 @@ export default function Hero() {
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      <motion.div
-        style={{ y, opacity }}
-        className="container mx-auto px-6 lg:px-12 relative z-10"
-      >
-        {/* Label */}
+      <motion.div style={{ y, opacity }} className="container mx-auto px-6 lg:px-12 relative z-10 pt-20">
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
@@ -71,8 +76,8 @@ export default function Hero() {
           <p className="text-sm font-mono tracking-widest uppercase text-white/50">Portfólio</p>
         </motion.div>
 
-        {/* Name — staggered letters */}
-        <div className="perspective-[1000px] mb-4">
+        {/* Glitch name */}
+        <div className="perspective-[1000px] mb-4 relative">
           <h1
             className="text-[clamp(5rem,18vw,14rem)] font-display font-bold uppercase tracking-tighter leading-[0.85] flex"
             aria-label={NAME}
@@ -99,6 +104,20 @@ export default function Hero() {
               .
             </motion.span>
           </h1>
+
+          {/* Glitch overlay layers */}
+          {glitch && (
+            <>
+              <span className="absolute inset-0 text-[clamp(5rem,18vw,14rem)] font-display font-bold uppercase tracking-tighter leading-[0.85] text-white/60 select-none pointer-events-none"
+                style={{ transform: "translate(-3px, 1px)", color: "rgba(255,255,255,0.15)", clipPath: "inset(30% 0 50% 0)" }}>
+                {NAME}.
+              </span>
+              <span className="absolute inset-0 text-[clamp(5rem,18vw,14rem)] font-display font-bold uppercase tracking-tighter leading-[0.85] text-white/60 select-none pointer-events-none"
+                style={{ transform: "translate(3px, -1px)", color: "rgba(255,255,255,0.1)", clipPath: "inset(60% 0 10% 0)" }}>
+                {NAME}.
+              </span>
+            </>
+          )}
         </div>
 
         {/* Cycling subtitle */}
@@ -109,24 +128,19 @@ export default function Hero() {
               initial={{ y: 50, opacity: 0, filter: "blur(8px)" }}
               animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
               exit={{ y: -50, opacity: 0, filter: "blur(8px)" }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, ease }}
               className="absolute text-xl md:text-3xl font-light text-white/50 tracking-wide"
             >
               {titles[titleIndex]}
             </motion.p>
           </AnimatePresence>
           <motion.span
-            className="absolute ml-[2px] text-xl md:text-3xl font-light text-white/50 select-none"
-            style={{
-              marginLeft: `${titles[titleIndex].length * 0.55}em`,
-              opacity: cursorVisible ? 1 : 0,
-            }}
-          >
-            |
-          </motion.span>
+            className="absolute text-xl md:text-3xl font-light text-white/50 select-none transition-none"
+            style={{ marginLeft: `${titles[titleIndex].length * 0.6}em`, opacity: cursorVisible ? 1 : 0 }}
+          >|</motion.span>
         </div>
 
-        {/* CTA Buttons */}
+        {/* CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -137,7 +151,8 @@ export default function Hero() {
             href="#projetos"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="px-10 py-4 bg-white text-black font-mono font-medium text-sm tracking-widest uppercase transition-colors"
+            onClick={(e) => { e.preventDefault(); document.querySelector("#projetos")?.scrollIntoView({ behavior: "smooth" }); }}
+            className="px-10 py-4 bg-white text-black font-mono font-medium text-sm tracking-widest uppercase"
             data-testid="link-projects"
           >
             Ver Projetos
@@ -146,12 +161,25 @@ export default function Hero() {
             href="#contato"
             whileHover={{ scale: 1.03, backgroundColor: "rgba(255,255,255,0.07)" }}
             whileTap={{ scale: 0.97 }}
-            className="px-10 py-4 border border-white/20 text-white font-mono font-medium text-sm tracking-widest uppercase transition-colors"
+            onClick={(e) => { e.preventDefault(); document.querySelector("#contato")?.scrollIntoView({ behavior: "smooth" }); }}
+            className="px-10 py-4 border border-white/20 text-white font-mono font-medium text-sm tracking-widest uppercase"
             data-testid="link-contact"
           >
             Iniciar Conversa
           </motion.a>
         </motion.div>
+      </motion.div>
+
+      {/* Side numbers */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2 }}
+        className="absolute right-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-3 items-center"
+      >
+        {["01", "02", "03", "04"].map((n, i) => (
+          <span key={n} className={`text-[9px] font-mono tracking-widest ${i === 0 ? "text-white/50" : "text-white/15"}`}>{n}</span>
+        ))}
       </motion.div>
 
       {/* Scroll indicator */}
