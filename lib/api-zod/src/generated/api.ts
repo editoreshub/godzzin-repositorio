@@ -162,3 +162,93 @@ export const ListSubmissionsResponseItem = zod.object({
 export const ListSubmissionsResponse = zod.array(ListSubmissionsResponseItem)
 
 
+/**
+ * @summary List approved reviews
+ */
+export const listReviewsResponseRatingMax = 5;
+
+
+
+export const ListReviewsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "role": zod.string().nullish(),
+  "rating": zod.number().min(1).max(listReviewsResponseRatingMax),
+  "text": zod.string(),
+  "approved": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListReviewsResponse = zod.array(ListReviewsResponseItem)
+
+
+/**
+ * @summary Submit a new review (pending approval)
+ */
+
+export const submitReviewBodyRatingMax = 5;
+
+
+
+
+export const SubmitReviewBody = zod.object({
+  "name": zod.string().min(1),
+  "role": zod.string().optional(),
+  "rating": zod.number().min(1).max(submitReviewBodyRatingMax),
+  "text": zod.string().min(1)
+})
+
+export const SubmitReviewResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary List all reviews including pending (admin only)
+ */
+export const listAllReviewsResponseRatingMax = 5;
+
+
+
+export const ListAllReviewsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "role": zod.string().nullish(),
+  "rating": zod.number().min(1).max(listAllReviewsResponseRatingMax),
+  "text": zod.string(),
+  "approved": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListAllReviewsResponse = zod.array(ListAllReviewsResponseItem)
+
+
+/**
+ * @summary Approve a review
+ */
+export const ApproveReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const approveReviewResponseRatingMax = 5;
+
+
+
+export const ApproveReviewResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "role": zod.string().nullish(),
+  "rating": zod.number().min(1).max(approveReviewResponseRatingMax),
+  "text": zod.string(),
+  "approved": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a review
+ */
+export const DeleteReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+

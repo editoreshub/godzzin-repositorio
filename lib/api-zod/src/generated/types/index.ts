@@ -15,4 +15,7 @@ export * from './meResult';
 export * from './project';
 export * from './projectInput';
 export * from './projectUpdate';
+export * from './review';
+export * from './reviewInput';
+export * from './reviewResult';
 export * from './submission';

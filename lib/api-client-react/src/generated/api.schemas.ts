@@ -75,3 +75,36 @@ export interface Submission {
   createdAt: string;
 }
 
+export interface Review {
+  id: number;
+  name: string;
+  /** @nullable */
+  role?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  text: string;
+  approved: boolean;
+  createdAt: string;
+}
+
+export interface ReviewInput {
+  /** @minLength 1 */
+  name: string;
+  role?: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  /** @minLength 1 */
+  text: string;
+}
+
+export interface ReviewResult {
+  success: boolean;
+  message?: string;
+}
+

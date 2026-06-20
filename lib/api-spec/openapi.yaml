@@ -17,6 +17,8 @@ tags:
     description: Admin authentication
   - name: admin
     description: Admin operations
+  - name: reviews
+    description: Client reviews / testimonials
 paths:
   /healthz:
     get:
@@ -203,6 +205,95 @@ paths:
         "401":
           description: Unauthorized
 
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List approved reviews
+      responses:
+        "200":
+          description: List of approved reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: submitReview
+      tags: [reviews]
+      summary: Submit a new review (pending approval)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "200":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewResult"
+
+  /admin/reviews:
+    get:
+      operationId: listAllReviews
+      tags: [admin]
+      summary: List all reviews including pending (admin only)
+      responses:
+        "200":
+          description: All reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+        "401":
+          description: Unauthorized
+
+  /admin/reviews/{id}/approve:
+    patch:
+      operationId: approveReview
+      tags: [admin]
+      summary: Approve a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not found
+
+  /admin/reviews/{id}:
+    delete:
+      operationId: deleteReview
+      tags: [admin]
+      summary: Delete a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Unauthorized
+
 components:
   schemas:
     HealthStatus:
@@ -321,4 +412,51 @@ components:
         budget:
           type: ["string", "null"]
         createdAt:
+          type: string
+
+    Review:
+      type: object
+      required: [id, name, rating, text, approved, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: ["string", "null"]
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        text:
+          type: string
+        approved:
+          type: boolean
+        createdAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [name, rating, text]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        role:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        text:
+          type: string
+          minLength: 1
+
+    ReviewResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+        message:
           type: string
